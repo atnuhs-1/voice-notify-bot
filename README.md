@@ -25,8 +25,6 @@ Bot を導入済みのサーバーで、**通知を受け取りたいテキス�
 - **定期通知** — バックエンドは通知スケジュールを毎分確認し、設定に応じて日次・週次・月次のサマリーを Discord に送信します。
 - **開発中** — タイムライン、チャンネル管理、メンバー管理、ボイス通知設定、メッセージ管理の各画面。通話通知の設定には Discord の `/notify` を使います。
 
-今後の構想として、参加アンケートと合成音声があります。
-
 ## 構成
 
 | ディレクトリ | 主な役割 | 技術・実行環境 |
@@ -35,60 +33,15 @@ Bot を導入済みのサーバーで、**通知を受け取りたいテキス�
 | [frontend](frontend/) | 統計ダッシュボード | TypeScript、React、Vite、Jotai、Tailwind CSS、Vercel |
 | [docs](docs/) | 開発・運用手順、設計資料 | Markdown |
 
-## ローカル開発
+## 開発と運用
 
-Node.js 22.12 以降と npm を用意します。以下はリポジトリのルートから実行する例です。**本番の Bot トークンをローカルで使うと、同じイベントを二重に処理する恐れがあります。** 開発用の Discord アプリ、テストサーバー、開発用 DB を使ってください。
+[ドキュメント一覧](docs/README.md) から設計資料と運用手順を参照できます。
 
-### 1. バックエンドの設定
-
-[backend/.env.example](backend/.env.example) を `backend/.env` にコピーし、次の値を設定します。サンプルにない項目は追記します。トークンや秘密鍵はコミットしないでください。
-
-| 環境変数 | 設定内容 |
+| 目的 | リンク |
 | --- | --- |
-| `DISCORD_TOKEN`、`DISCORD_APPLICATION_ID` | 開発用 Bot のトークンとアプリケーション ID |
-| `TURSO_DATABASE_URL`、`TURSO_AUTH_TOKEN` | 開発用 DB の接続先と認証トークン |
-| `PORT`、`HOST`、`NODE_ENV` | ローカル例は順に `3000`、`127.0.0.1`、`development` |
-| `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET` | Web ログイン用の Discord OAuth2 クライアント情報 |
-| `DISCORD_REDIRECT_URI` | `http://localhost:3000/api/auth/callback`。Discord 側の OAuth2 リダイレクト先にも同じ URL を登録 |
-| `JWT_SECRET` | 開発用に生成したランダムな署名用シークレット |
-| `CORS_ORIGINS` | `http://localhost:5173` |
+| 開発を始める | [環境構築](docs/development/setup.md) · [動作確認](docs/development/testing.md) |
+| 仕組みを調べる | [全体図](docs/design/architecture.md) · [API](docs/design/api.md) · [DB](docs/design/database.md) |
+| 本番を運用する | [Koyeb デプロイ](docs/operations/deployment-koyeb.md) · [障害対応](docs/operations/troubleshooting.md) |
+| 課題や計画を確認する | [GitHub Issues](https://github.com/atnuhs-1/voice-notify-bot/issues) |
 
-### 2. Bot と API を起動
-
-```sh
-cd backend
-npm install
-npm run build
-npm start
-```
-
-開発中に変更を自動反映する場合は、上のプロセスを停止してから Bash で `npm run dev` を実行します。PowerShell では `$env:NODE_ENV="development"; npx nodemon --exec ts-node server.ts` を使えます。
-
-初回やコマンド定義の変更時は、開発用アプリの ID とトークンであることを確認し、`backend/` で `npm run deploy-commands` を実行します。この操作は Discord アプリのグローバルコマンド一覧を更新します。
-
-### 3. Web ダッシュボードを起動
-
-別のターミナルで実行し、[http://localhost:5173](http://localhost:5173) を開きます。
-
-```sh
-cd frontend
-npm install
-npm run dev
-```
-
-API の既定値は `http://localhost:3000` です。接続先を変える場合は `frontend/.env.local` に `VITE_API_BASE_URL` を設定します。フロントエンドの環境変数に秘密情報を入れないでください。
-
-## 稼働確認と本番更新
-
-| パス | 正常時の応答・用途 |
-| --- | --- |
-| `/` | `{"status":"ok"}` |
-| `/health` | Koyeb の死活監視用。ステータスと時刻を返す |
-| `/api/bot-info` | Discord 接続時は `{"status":"online"}` |
-| `/health/readiness` | Discord と DB の両方が正常なら `{"status":"ok"}` |
-
-`/api/bot-info` と `/health/readiness` は異常時に HTTP 503 を返します。公開の `/health/stats` は削除済みです。統計の取得には認証付きの `/api/stats` を使います。
-
-Koyeb の Autodeploy はオフです。バックエンドの更新時は、旧 Bot の停止と稼働数 0 台を確認してから新版を起動します。停止中は通知や通話記録が抜ける可能性があります。
-
-**[Koyeb の手動デプロイ手順と復旧方法](docs/DEVELOPMENT.md#二重起動を避ける手動デプロイ手順)** を参照してください。
+Koyeb の自動デプロイはオフです。二重通知を避けるため、本番更新時は旧 Bot の停止と稼働数 0 台を確認してから新版を起動してください。

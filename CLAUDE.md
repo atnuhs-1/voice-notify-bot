@@ -46,19 +46,9 @@ Discord通知ボット + Webダッシュボードのモノレポ構成。
 - **認証**: Discord OAuth2 + JWT
 - **デプロイ**: Koyeb (Backend) + Vercel (Frontend)
 
-### 現在の実装状況
-**📋 詳細は [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) を参照**
+### 開発資料
 
-- **Phase 1-2 (バックエンド)**: ✅ **完了** - API・統計・認証システム
-- **Phase 3 (フロントエンド)**: ✅ **95%完了** - 統計ダッシュボード動作中
-- **Phase 4 (通知システム)**: 🔄 **15%完了** - データベース準備完了
-
-## アーキテクチャ詳細
-
-**📖 詳細な設計情報:**
-- **[開発ガイド](./docs/DEVELOPMENT.md)** - セットアップ・技術詳細・トラブルシューティング
-- **[API設計仕様](./docs/API_SPECIFICATION.md)** - API仕様・エラーコード  
-- **[データベース設計](./docs/DATABASE_DESIGN.md)** - テーブル構造・統計システム
+[設計・開発・運用の目次](docs/README.md) · [タスク管理](https://github.com/atnuhs-1/voice-notify-bot/issues)
 
 ## 環境変数
 
@@ -154,15 +144,10 @@ VAPID_SUBJECT=mailto:your-email@example.com
 - **期間選択**: プリセット期間（今週・先週・過去7日等）
 - **状態管理**: Jotai・React Router・リアルタイム更新
 
-### 🔄 実装中・予定機能
-- **通知システム** (Phase 4): 自動統計配信・スケジュール管理
-- **タイムラインUI** (Phase 5): セッション履歴・参加時間帯可視化
-- **PWA対応** (Phase 5): プッシュ通知・オフライン対応
-
 ## デプロイ設定
 
 ### Koyeb (バックエンド)
-- Node.js環境での自動デプロイ
+- [手動デプロイ手順](docs/operations/deployment-koyeb.md)（Autodeploy はオフ）
 - 環境変数設定とヘルスチェック対応
 - Tursoデータベースとの接続
 
